@@ -9,8 +9,8 @@ public class SpringbootEntrenamientoApplication {
 
 	public static void main(String[] args) {
 		
-		System.out.println("Esta por iniciar el proooograma");
-		System.out.println("Esta por iniciar el programaaaaaaaaaaaaa");
+		System.out.println("Esta por iniciar ellllllllll proooograma");
+		System.out.println("Esta por iniciar eeeeeel programaaaaaaaaaaaaa");
 		SpringApplication.run(SpringbootEntrenamientoApplication.class, args);
 	}
 
