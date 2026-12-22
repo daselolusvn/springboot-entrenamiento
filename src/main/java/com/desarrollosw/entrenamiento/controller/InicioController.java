@@ -13,15 +13,19 @@ import org.springframework.http.ResponseEntity;
 import com.desarrollosw.entrenamiento.model.Persona;
 import com.desarrollosw.entrenamiento.service.PersonaService;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
 
 import java.util.Optional;
 
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.desarrollosw.entrenamiento.exception.PersonaNoEncontradaException;
+
 @RestController
 public class InicioController {
-	
+
 	private final PersonaService personaService;
 
 	@GetMapping("/")
@@ -38,68 +42,57 @@ public class InicioController {
 	public String saludoPersonalizado(@RequestParam String nombre) {
 		return "Hola, " + nombre + ". Bienvenido a Spring Boot";
 	}
-	
+
 	@GetMapping("/persona")
 	public Persona obtenerPersona() {
-	    return personaService.obtenerPersona();
+		return personaService.obtenerPersona();
 	}
-	
+
 	@GetMapping("/personas")
 	public List<Persona> obtenerPersonas() {
-	    return personaService.obtenerPersonas();
+		return personaService.obtenerPersonas();
 	}
-	
-	
-	@PostMapping("/personas")
-	public ResponseEntity<Persona> crearPersona(@RequestBody Persona persona) {
-	    Persona personaCreada = personaService.crearPersona(persona);
 
-	    return ResponseEntity
-	            .status(HttpStatus.CREATED)
-	            .body(personaCreada);
+	@PostMapping("/personas")
+	public ResponseEntity<Persona> crearPersona(@Valid @RequestBody Persona persona) {
+
+		Persona personaCreada = personaService.crearPersona(persona);
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(personaCreada);
 	}
-	
 
 	public InicioController(PersonaService personaService) {
-	    this.personaService = personaService;
+		this.personaService = personaService;
 	}
-	
+
 	@GetMapping("/personas/{id}")
 	public ResponseEntity<Persona> obtenerPersonaPorId(@PathVariable Long id) {
-	    Optional<Persona> persona = personaService.obtenerPersonaPorId(id);
+	    Persona persona = personaService.obtenerPersonaPorId(id)
+	            .orElseThrow(() -> new PersonaNoEncontradaException(id));
 
-	    if (persona.isPresent()) {
-	        return ResponseEntity.ok(persona.get());
-	    }
-
-	    return ResponseEntity.notFound().build();
+	    return ResponseEntity.ok(persona);
 	}
-	
-	
+
 	@PutMapping("/personas/{id}")
-	public ResponseEntity<Persona> actualizarPersona(
-	        @PathVariable Long id,
-	        @RequestBody Persona datos) {
+	public ResponseEntity<Persona> actualizarPersona(@PathVariable Long id, @Valid @RequestBody Persona datos) {
 
-	    Optional<Persona> personaActualizada =
-	            personaService.actualizarPersona(id, datos);
+		Optional<Persona> personaActualizada = personaService.actualizarPersona(id, datos);
 
-	    if (personaActualizada.isPresent()) {
-	        return ResponseEntity.ok(personaActualizada.get());
-	    }
+		if (personaActualizada.isPresent()) {
+			return ResponseEntity.ok(personaActualizada.get());
+		}
 
-	    return ResponseEntity.notFound().build();
+		return ResponseEntity.notFound().build();
 	}
-	
-	
+
 	@DeleteMapping("/personas/{id}")
 	public ResponseEntity<Void> eliminarPersona(@PathVariable Long id) {
-	    boolean eliminado = personaService.eliminarPersona(id);
+		boolean eliminado = personaService.eliminarPersona(id);
 
-	    if (eliminado) {
-	        return ResponseEntity.noContent().build();
-	    }
+		if (eliminado) {
+			return ResponseEntity.noContent().build();
+		}
 
-	    return ResponseEntity.notFound().build();
+		return ResponseEntity.notFound().build();
 	}
 }
